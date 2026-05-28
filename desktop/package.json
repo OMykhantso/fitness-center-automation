@@ -1,0 +1,13 @@
+{
+  "name": "fitness-center-automation-desktop",
+  "version": "1.0.0",
+  "private": true,
+  "main": "main.js",
+  "scripts": {
+    "dev": "electron .",
+    "start": "electron ."
+  },
+  "devDependencies": {
+    "electron": "^28.2.4"
+  }
+}

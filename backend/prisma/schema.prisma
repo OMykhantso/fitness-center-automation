@@ -1,0 +1,438 @@
+// This is your Prisma schema file,
+// learn more about it in the docs: https://pris.ly/d/prisma-schema
+
+generator client {
+  provider = "prisma-client-js"
+}
+
+datasource db {
+  provider = "postgresql"
+  url      = env("DATABASE_URL")
+}
+
+model User {
+  id        String     @id @default(cuid())
+  email     String     @unique
+  name      String
+  password  String
+  phone     String?
+  role      Role       @default(USER)
+  membershipType MembershipType @default(BASIC)
+  qrCode    String     @unique @default(cuid()) // Унікальний QR-код для кожного користувача
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  // Relations
+  bookings  Booking[]
+  attendances Attendance[]
+  weightEntries WeightEntry[]
+  aiChatMessages AIChatMessage[]
+  workoutPlans WorkoutPlan[]
+  bodyMeasurements BodyMeasurement[]
+  goals Goal[]
+  progressPhotos ProgressPhoto[]
+  gymCheckIns GymCheckIn[]
+
+  // TRAINER Relations
+  trainerClients TrainerClient[] @relation("TrainerClients")
+  clientTrainers TrainerClient[] @relation("ClientTrainers")
+  trainerSessions TrainingSession[] @relation("TrainerSessions")
+  clientSessions TrainingSession[] @relation("ClientSessions")
+  trainerPlans TrainerWorkoutPlan[] @relation("TrainerPlans")
+  clientPlans TrainerWorkoutPlan[] @relation("ClientPlans")
+  sessionAttendances SessionAttendance[]
+  trainerClasses Class[] @relation("TrainerClasses")
+
+  @@map("users")
+}
+
+model Class {
+  id        String     @id @default(cuid())
+  name      String
+  description String?
+  instructor String
+  trainerId String?
+  level     String     @default("Beginner")
+  schedule  String     // e.g., "Пн,Ср,Пт"
+  time      String     @default("09:00") // Час занять (HH:MM)
+  duration  Int        @default(60) // Тривалість в хвилинах
+  capacity  Int        @default(20)
+  enrolled  Int        @default(0) // Скільки людей записано
+  price     Float?
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  // Relations
+  bookings  Booking[]
+  attendances Attendance[]
+  trainer   User?      @relation("TrainerClasses", fields: [trainerId], references: [id], onDelete: SetNull)
+
+  @@map("classes")
+}
+
+model Booking {
+  id        String     @id @default(cuid())
+  userId    String
+  classId   String
+  date      DateTime
+  status    BookingStatus @default(PENDING)
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  // Relations
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  class     Class      @relation(fields: [classId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, classId, date])
+  @@map("bookings")
+}
+
+model Attendance {
+  id        String     @id @default(cuid())
+  userId    String
+  classId   String
+  date      DateTime
+  status    AttendanceStatus @default(ABSENT)
+  checkInTime DateTime? // Час реєстрації через QR
+  createdAt DateTime   @default(now())
+  updatedAt DateTime   @updatedAt
+
+  // Relations
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  class     Class      @relation(fields: [classId], references: [id], onDelete: Cascade)
+
+  @@unique([userId, classId, date])
+  @@map("attendances")
+}
+
+// Нова модель для відслідковування заходів у зал
+model GymCheckIn {
+  id          String     @id @default(cuid())
+  userId      String
+  checkInTime DateTime   @default(now())
+  checkOutTime DateTime?
+  duration    Int?       // Тривалість у хвилинах
+  method      CheckInMethod @default(QR_CODE)
+  note        String?
+  createdAt   DateTime   @default(now())
+
+  // Relations
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@index([userId, checkInTime])
+  @@map("gym_check_ins")
+}
+
+model WeightEntry {
+  id        String     @id @default(cuid())
+  userId    String
+  weight    Float
+  date      DateTime   @default(now())
+  note      String?
+  createdAt DateTime   @default(now())
+
+  // Relations
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("weight_entries")
+}
+
+model AIChatMessage {
+  id        String     @id @default(cuid())
+  userId    String
+  message   String
+  response  String
+  createdAt DateTime   @default(now())
+
+  // Relations
+  user      User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("ai_chat_messages")
+}
+
+model WorkoutPlan {
+  id          String     @id @default(cuid())
+  userId      String
+  name        String
+  description String?
+  level       String     @default("Beginner")
+  duration    Int        // in weeks
+  goal        String?
+  isActive    Boolean    @default(false)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  // Relations
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+  exercises   WorkoutExercise[]
+
+  @@map("workout_plans")
+}
+
+model WorkoutExercise {
+  id          String     @id @default(cuid())
+  workoutId   String
+  exerciseId  String
+  sets        Int        @default(3)
+  reps        Int        @default(10)
+  duration    Int?       // in seconds
+  restTime    Int?       // in seconds
+  order       Int        @default(0)
+  notes       String?
+  createdAt   DateTime   @default(now())
+
+  // Relations
+  workout     WorkoutPlan @relation(fields: [workoutId], references: [id], onDelete: Cascade)
+  exercise    Exercise    @relation(fields: [exerciseId], references: [id], onDelete: Cascade)
+
+  @@map("workout_exercises")
+}
+
+model BodyMeasurement {
+  id          String     @id @default(cuid())
+  userId      String
+  date        DateTime   @default(now())
+  neck        Float?
+  chest       Float?
+  waist       Float?
+  hips        Float?
+  biceps      Float?
+  thigh       Float?
+  calf        Float?
+  note        String?
+  createdAt   DateTime   @default(now())
+
+  // Relations
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("body_measurements")
+}
+
+model Goal {
+  id          String     @id @default(cuid())
+  userId      String
+  type        GoalType
+  title       String
+  description String?
+  targetValue Float?
+  currentValue Float?
+  deadline    DateTime?
+  status      GoalStatus @default(IN_PROGRESS)
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  // Relations
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("goals")
+}
+
+model ProgressPhoto {
+  id          String     @id @default(cuid())
+  userId      String
+  imageUrl    String
+  date        DateTime   @default(now())
+  weight      Float?
+  note        String?
+  createdAt   DateTime   @default(now())
+
+  // Relations
+  user        User       @relation(fields: [userId], references: [id], onDelete: Cascade)
+
+  @@map("progress_photos")
+}
+
+// ──── TRAINER FUNCTIONALITY ────────────────────────────
+
+model TrainerClient {
+  id          String     @id @default(cuid())
+  trainerId   String
+  clientId    String
+  status      TrainerClientStatus @default(ACTIVE)
+  startDate   DateTime   @default(now())
+  endDate     DateTime?
+  notes       String?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  // Relations
+  trainer     User       @relation("TrainerClients", fields: [trainerId], references: [id], onDelete: Cascade)
+  client      User       @relation("ClientTrainers", fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@unique([trainerId, clientId])
+  @@map("trainer_clients")
+}
+
+model TrainingSession {
+  id          String     @id @default(cuid())
+  trainerId   String
+  clientId    String
+  title       String
+  description String?
+  type        SessionType @default(PERSONAL)
+  scheduledAt DateTime
+  duration    Int?       // in minutes
+  status      SessionStatus @default(SCHEDULED)
+  qrCode      String?    @unique @default(cuid())
+  notes       String?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  // Relations
+  trainer     User       @relation("TrainerSessions", fields: [trainerId], references: [id], onDelete: Cascade)
+  client      User       @relation("ClientSessions", fields: [clientId], references: [id], onDelete: Cascade)
+  attendances SessionAttendance[]
+
+  @@index([trainerId, clientId])
+  @@index([scheduledAt])
+  @@map("training_sessions")
+}
+
+// Розширення WorkoutPlan для тренерів
+// Додаємо trainerId для планів, які тренер створює
+model TrainerWorkoutPlan {
+  id          String     @id @default(cuid())
+  trainerId   String
+  clientId    String
+  name        String
+  description String?
+  level       String     @default("Beginner")
+  durationWeeks Int       @default(4)
+  goal        String?
+  isActive    Boolean    @default(true)
+  startDate   DateTime   @default(now())
+  endDate     DateTime?
+  createdAt   DateTime   @default(now())
+  updatedAt   DateTime   @updatedAt
+
+  // Relations
+  trainer     User       @relation("TrainerPlans", fields: [trainerId], references: [id], onDelete: Cascade)
+  client      User       @relation("ClientPlans", fields: [clientId], references: [id], onDelete: Cascade)
+  exercises   TrainerPlanExercise[]
+
+  @@index([trainerId, clientId])
+  @@map("trainer_workout_plans")
+}
+
+model TrainerPlanExercise {
+  id          String     @id @default(cuid())
+  planId      String
+  exerciseId  String
+  sets        Int        @default(3)
+  reps        Int        @default(10)
+  weight      Float?
+  duration    Int?       // in seconds
+  restTime    Int?       // in seconds
+  day         Int        // day of week (1-7)
+  order       Int        @default(0)
+  notes       String?
+  createdAt   DateTime   @default(now())
+
+  // Relations
+  plan        TrainerWorkoutPlan @relation(fields: [planId], references: [id], onDelete: Cascade)
+  exercise    Exercise    @relation("TrainerPlanExercises", fields: [exerciseId], references: [id])
+
+  @@map("trainer_plan_exercises")
+}
+
+model Exercise {
+  id          String     @id @default(cuid())
+  name        String
+  description String?
+  muscleGroup String
+  equipment   String?
+  difficulty  String     @default("Beginner")
+  videoUrl    String?
+  imageUrl    String?
+  createdAt   DateTime   @default(now())
+
+  // Relations
+  workoutExercises WorkoutExercise[]
+  trainerPlanExercises TrainerPlanExercise[] @relation("TrainerPlanExercises")
+
+  @@map("exercises")
+}
+
+// Модель для відзначення відвідування тренування клієнтом
+model SessionAttendance {
+  id          String     @id @default(cuid())
+  sessionId   String
+  clientId    String
+  attended    Boolean    @default(false)
+  checkInTime DateTime?
+  checkOutTime DateTime?
+  notes       String?
+  createdAt   DateTime   @default(now())
+
+  // Relations
+  session     TrainingSession @relation(fields: [sessionId], references: [id], onDelete: Cascade)
+  client      User       @relation(fields: [clientId], references: [id], onDelete: Cascade)
+
+  @@unique([sessionId, clientId])
+  @@map("session_attendances")
+}
+
+enum Role {
+  USER
+  ADMIN
+  TRAINER
+}
+
+enum MembershipType {
+  BASIC
+  PREMIUM
+  VIP
+}
+
+enum BookingStatus {
+  PENDING
+  CONFIRMED
+  CANCELLED
+}
+
+
+
+enum CheckInMethod {
+  QR_CODE
+  MANUAL
+  NFC
+}
+enum GoalType {
+  WEIGHT_LOSS
+  MUSCLE_GAIN
+  STRENGTH
+  ENDURANCE
+  FLEXIBILITY
+  GENERAL_FITNESS
+}
+
+enum GoalStatus {
+  IN_PROGRESS
+  COMPLETED
+  ABANDONED
+}
+enum AttendanceStatus {
+  PRESENT
+  ABSENT
+  LATE
+}
+
+enum TrainerClientStatus {
+  ACTIVE
+  INACTIVE
+  COMPLETED
+}
+
+enum SessionType {
+  PERSONAL
+  GROUP
+  ONLINE
+  VIRTUAL_CLASS
+}
+
+enum SessionStatus {
+  SCHEDULED
+  IN_PROGRESS
+  COMPLETED
+  CANCELLED
+}

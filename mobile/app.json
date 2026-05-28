@@ -1,0 +1,43 @@
+{
+  "expo": {
+    "name": "Elite Fitness",
+    "slug": "elite-fitness",
+    "version": "1.1.0",
+    "orientation": "portrait",
+    "platforms": ["ios", "android", "web"],
+    "userInterfaceStyle": "dark",
+    "splash": {
+      "resizeMode": "contain",
+      "backgroundColor": "#0a0a0a"
+    },
+    "extra": {
+      "expoHostIp": "127.0.0.1"
+    },
+    "ios": {
+      "bundleIdentifier": "com.elitefitness.mobile",
+      "supportsTablet": true,
+      "entitlements": {
+        "com.apple.developer.healthkit": true
+      },
+      "infoPlist": {
+        "NFCReaderUsageDescription": "Elite Fitness використовує NFC для швидкого проходу в зал",
+        "NSHealthShareUsageDescription": "Elite Fitness зчитує кроки, калорії, пульс та сон з Apple Watch",
+        "NSHealthUpdateUsageDescription": "Elite Fitness записує воду та вагу в Apple Health"
+      }
+    },
+    "plugins": [
+      [
+        "expo-camera",
+        {
+          "cameraPermission": "Elite Fitness потребує доступ до камери для сканування QR кодів"
+        }
+      ],
+      [
+        "react-native-health",
+        {
+          "isClinicalDataEnabled": false
+        }
+      ]
+    ]
+  }
+}

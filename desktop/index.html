@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="uk">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+    <title>FitCenter Pass Module</title>
+    <link rel="stylesheet" href="styles.css" />
+  </head>
+  <body>
+    <div class="app">
+      <header class="header">
+        <div>
+          <h1>Модуль пропуску</h1>
+          <p>Desktop: контроль доступу та фіксація відвідувань</p>
+        </div>
+        <div class="api-config">
+          <label>API</label>
+          <input id="apiBase" type="text" value="http://localhost:3000" />
+        </div>
+      </header>
+
+      <main class="grid">
+        <section class="card">
+          <h2>Вхід адміністратора</h2>
+          <form id="loginForm">
+            <label>Email</label>
+            <input id="loginEmail" type="email" placeholder="admin@fitcenter.ua" required />
+
+            <label>Пароль</label>
+            <input id="loginPassword" type="password" placeholder="••••••••" required />
+
+            <button type="submit">Увійти</button>
+          </form>
+          <div id="loginStatus" class="status"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2>Завантажити дані</h2>
+            <button id="refreshData" type="button">Оновити</button>
+          </div>
+          <div class="lists">
+            <div>
+              <h3>Клієнти</h3>
+              <ul id="usersList" class="list"></ul>
+            </div>
+            <div>
+              <h3>Класи</h3>
+              <ul id="classesList" class="list"></ul>
+            </div>
+          </div>
+          <div id="dataStatus" class="status"></div>
+        </section>
+
+        <section class="card">
+          <h2>Фіксація відвідування</h2>
+          <form id="attendanceForm">
+            <label>ID користувача</label>
+            <input id="attendanceUserId" type="text" placeholder="userId" required />
+
+            <label>ID класу</label>
+            <input id="attendanceClassId" type="text" placeholder="classId" required />
+
+            <label>Дата</label>
+            <input id="attendanceDate" type="datetime-local" required />
+
+            <label>Статус</label>
+            <select id="attendanceStatus">
+              <option value="PRESENT">PRESENT</option>
+              <option value="LATE">LATE</option>
+              <option value="ABSENT">ABSENT</option>
+            </select>
+
+            <button type="submit">Записати</button>
+          </form>
+          <div id="attendanceResult" class="status"></div>
+        </section>
+
+        <section class="card">
+          <h2>Сесія</h2>
+          <div class="session-row">
+            <span>Токен:</span>
+            <span id="tokenValue">—</span>
+          </div>
+          <div class="session-row">
+            <span>Роль:</span>
+            <span id="roleValue">—</span>
+          </div>
+          <div class="session-row">
+            <span>Користувач:</span>
+            <span id="userValue">—</span>
+          </div>
+          <button id="logoutBtn" type="button" class="secondary">Вийти</button>
+        </section>
+      </main>
+    </div>
+
+    <script src="renderer.js"></script>
+  </body>
+</html>

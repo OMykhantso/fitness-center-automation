@@ -1,0 +1,34 @@
+apiVersion: apps/v1
+kind: Deployment
+metadata:
+  name: fitness-center-automation
+  labels:
+    app: fitness-center-automation
+spec:
+  replicas: 3
+  selector:
+    matchLabels:
+      app: fitness-center-automation
+  template:
+    metadata:
+      labels:
+        app: fitness-center-automation
+    spec:
+      containers:
+      - name: backend
+        image: your-backend-image:latest
+        ports:
+        - containerPort: 3000
+        env:
+        - name: DATABASE_URL
+          value: your-database-url
+      - name: mobile
+        image: your-mobile-image:latest
+        ports:
+        - containerPort: 8081
+      - name: web
+        image: your-web-image:latest
+        ports:
+        - containerPort: 8080
+      imagePullSecrets:
+      - name: your-image-pull-secret
