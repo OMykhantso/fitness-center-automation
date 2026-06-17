@@ -1,0 +1,23 @@
+# Render Blueprint — Elite Fitness backend (Express + Prisma).
+# Deploy: Render dashboard → New → Blueprint → connect this repo.
+# DATABASE_URL: paste a free Neon Postgres connection string (neon.tech).
+# ANTHROPIC_API_KEY: optional, for the AI assistant.
+services:
+  - type: web
+    name: elite-fitness-api
+    runtime: node
+    rootDir: backend
+    plan: free
+    buildCommand: npm install --include=dev && npx prisma generate && npm run build && npx prisma migrate deploy
+    startCommand: npm start
+    envVars:
+      - key: NODE_ENV
+        value: production
+      - key: JWT_SECRET
+        generateValue: true
+      - key: CORS_ORIGIN
+        value: https://elite-fitness-web.pages.dev,https://elite-fitness-mobile.pages.dev
+      - key: DATABASE_URL
+        sync: false
+      - key: ANTHROPIC_API_KEY
+        sync: false
