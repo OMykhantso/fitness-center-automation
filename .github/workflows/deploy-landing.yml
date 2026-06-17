@@ -1,0 +1,31 @@
+name: Deploy landing to Cloudflare Pages
+
+# Auto-deploys the standalone landing page whenever landing.html changes on main.
+on:
+  push:
+    branches: [main]
+    paths:
+      - "landing.html"
+      - ".github/workflows/deploy-landing.yml"
+  workflow_dispatch: {} # allow manual runs from the Actions tab
+
+jobs:
+  deploy:
+    runs-on: ubuntu-latest
+    permissions:
+      contents: read
+      deployments: write
+    steps:
+      - uses: actions/checkout@v4
+
+      - name: Assemble landing-dist
+        run: |
+          mkdir -p landing-dist
+          cp landing.html landing-dist/index.html
+
+      - name: Deploy to Cloudflare Pages
+        uses: cloudflare/wrangler-action@v3
+        with:
+          apiToken: ${{ secrets.CLOUDFLARE_API_TOKEN }}
+          accountId: ${{ secrets.CLOUDFLARE_ACCOUNT_ID }}
+          command: pages deploy landing-dist --project-name=elite-fitness-landing --branch=main

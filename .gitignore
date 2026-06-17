@@ -70,3 +70,4 @@ Thumbs.db
 *.cert
 *.env.production
 *API_KEY*.ini
+landing-dist/
